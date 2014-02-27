@@ -28,7 +28,7 @@ If you just want an apk, run the following command inside the Android-Remote dir
 
 It should generate an apk file inside the _build/apk_ directory.
 
-To compile a signed apk, remove the comments inside **signingConfigs** the _build.gradle_ file. Run the following command:
+To compile a signed apk, remove the comments inside **signingConfigs** in the _build.gradle_ file. Run the following command:
 
 `./gradlew assembleRelease`
 
