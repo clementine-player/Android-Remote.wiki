@@ -2,10 +2,9 @@
 
 In the latest Clementine release it is possible to control Clementine from a remote device like an Android Phone.
 
-Download Clementine 1.2 here: http://www.clementine-player.org/downloads
+Download Clementine 1.2.2 here: http://www.clementine-player.org/downloads
 
-
-# Details
+# How to use Clementine Remote
 
 ## Activate Remote Control in Clementine
 
