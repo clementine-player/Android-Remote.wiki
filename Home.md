@@ -22,7 +22,7 @@ You can download the Clementine Remote Android App here: [Google Play Store](htt
 
 Or just scan the QR-Code with your favourite scanner:
 
-https://clementine-player.googlecode.com/git/data/clementine_remote_qr.png
+![](https://clementine-player.googlecode.com/git/data/clementine_remote_qr.png)
 
 After you installed the app you can enter the ip-address of your computer to control Clementine. If you don't know it, check the network remote settings, your ip address is shown there. Enter it in the ip address field on Clementine Remote.
 
