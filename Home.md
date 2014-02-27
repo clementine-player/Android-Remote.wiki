@@ -1,6 +1,6 @@
-### Using the Android-Remote
-
 Welcome to the Android-Remote Wiki!
+
+### Using the Android-Remote
 
  * [How to use the Android-Remote](https://github.com/clementine-player/Android-Remote/wiki/How-to-use-the-Android-Remote)
 
