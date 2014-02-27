@@ -16,7 +16,7 @@ After the installation, run _tools/android_ and download the following items:
 * Google Play services
 * Google Play Billing Library
 
-Now set the ANDROID_HOME enviorment variable to the path where you extracted the Android SDK.
+Now set the ANDROID_HOME enviroment variable to the path where you extracted the Android SDK.
 
 ### 3. Clone Android-Remote
 Get the latest source code with `git clone https://github.com/clementine-player/Android-Remote.git`
