@@ -2,7 +2,7 @@
 * Java JDK 1.7
 * git
 * IntelliJ
-* Android SDK (see 2.)
+* Android SDK
 
 ### 2. Android SDK
 You must have the latest [Android SDK](https://developer.android.com/sdk/index.html) installed.
