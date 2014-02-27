@@ -1,5 +1,3 @@
-# How to use Clementine Remote
-
 ## Activate Remote Control in Clementine
 
 The remote control is disabled by default. You have to active it in the settings first.
