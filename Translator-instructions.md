@@ -1,0 +1,1 @@
+Here you will find instructions on how to translate Clemetine Remote.
