@@ -18,7 +18,7 @@ Packets have the following structure :
 +----------------+------------------------------------------------+
 ```
 
-Packet length is a 32 bits Big Endian Unsigned Integer (UInt32BE in nodejs parlance) that determines the payload size.
+Packet length is a 32 bits Big Endian Unsigned Integer that determines the payload size.
 
 All send and received messages must contain the message "Message" with a messagetype, that is defined on the top of the file and the default protocol buffer file version. Most messages have a seperate type specific message inside "Message". When sending / receiving you have to fill / parse it.
 
