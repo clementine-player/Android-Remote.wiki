@@ -4,12 +4,21 @@ This page explains how the network remote works.
 
 When enabling the network remote, Clementine opens a TCP server socket on port 5500 (can be changed in the settings). It listens for incoming connections and checks their validity. If Clementine refuses non private ips, it drops the connection without any response.
 
-
 # Communication
 
 The communication between Clementine and its clients works via protocol buffers. Info on protocol buffer: http://code.google.com/p/protobuf/ 
 
 You can find the protocol buffer file here: ext/libclementine-remote/remotecontrolmessages.proto
+
+Packets have the following structure :
+
+```
++----------------+------------------------------------------------+
+| Packet length  |               Payload (message)                |
++----------------+------------------------------------------------+
+```
+
+Packet length is a 32 bits Big Endian Unsigned Integer (UInt32BE in nodejs parlance) that determines the payload size.
 
 All send and received messages must contain the message "Message" with a messagetype, that is defined on the top of the file and the default protocol buffer file version. Most messages have a seperate type specific message inside "Message". When sending / receiving you have to fill / parse it.
 
