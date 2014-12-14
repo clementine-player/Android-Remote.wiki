@@ -48,6 +48,8 @@ If the client want to disconnect, it should send a DISCONNECT message to the cli
 
 # Versions
 
-Each protocol buffer message must include a version number. It has a default tag and need to be filled from the default protocol buffer instance: msg->set_version(msg->default_instance().version());
+Each protocol buffer message must include a version number. It has a default tag and need to be filled from the default protocol buffer instance: 
+
+    msg->set_version(msg->default_instance().version());
 
 Protocol buffers are backwards compatible, but newer features might not work with an older protocol buffer file version. Those messages are normally ignored and should not cause misbehaviour in your client application.
