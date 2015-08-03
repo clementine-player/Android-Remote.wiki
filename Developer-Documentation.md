@@ -8,7 +8,7 @@ When enabling the network remote, Clementine opens a TCP server socket on port 5
 
 The communication between Clementine and its clients works via protocol buffers. Info on protocol buffer: http://code.google.com/p/protobuf/ 
 
-You can find the protocol buffer file here: ext/libclementine-remote/remotecontrolmessages.proto
+You can find the protocol buffer file here: [ext/libclementine-remote/remotecontrolmessages.proto](https://github.com/clementine-player/Android-Remote/blob/master/app/src/main/java/de/qspool/clementineremote/backend/pb/remotecontrolmessages.proto)
 
 Packets have the following structure :
 
