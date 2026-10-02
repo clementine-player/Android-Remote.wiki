@@ -1,16 +1,20 @@
-This page explains how the network remote works.
+This page explains how Clementine's network remote works: what an app needs to do to control Clementine. Clementine Remote's own code for it is in `app/src/main/java/de/qspool/clementineremote/backend/`.
 
 # Connections
 
-When enabling the network remote, Clementine opens a TCP server socket on port 5500 (can be changed in the settings). It listens for incoming connections and checks their validity. If Clementine refuses non private ips, it drops the connection without any response.
+When the network remote is on, Clementine listens on TCP port 5500 (it can be changed in Clementine's Network Remote settings). If *Only allow connections from the local network* is on, Clementine closes connections from addresses outside the local network straight away, without any response.
+
+Clementine shares the port with an HTTP server, which streams music to remote devices. It tells them apart by the first byte a client sends: 0x00–0x08 is the remote protocol (the first byte of its length prefix), an upper-case letter is HTTP. A client must send something within 10 seconds of connecting, or Clementine closes the connection.
+
+# Finding Clementine
+
+Clementine announces itself over mDNS (Zeroconf/Bonjour) as `_clementine._tcp` in the `local` domain, with its port. Discovery only works on the local network: it doesn't cross VPNs or subnets, so apps should let users enter an address too.
 
 # Communication
 
-The communication between Clementine and its clients works via protocol buffers. Info on protocol buffer: https://github.com/google/protobuf
+The communication between Clementine and its clients uses [protocol buffers](https://protobuf.dev/). The messages are defined in Clementine's [ext/libclementine-remote/remotecontrolmessages.proto](https://github.com/clementine-player/Clementine/blob/master/ext/libclementine-remote/remotecontrolmessages.proto). Clementine Remote keeps a copy in [app/src/main/proto/remotecontrolmessages.proto](https://github.com/clementine-player/Android-Remote/blob/master/app/src/main/proto/remotecontrolmessages.proto), which CI compares with Clementine's (`scripts/check-proto-drift.py`).
 
-You can find the protocol buffer file here: [ext/libclementine-remote/remotecontrolmessages.proto](https://github.com/clementine-player/Android-Remote/blob/master/app/src/main/java/de/qspool/clementineremote/backend/pb/remotecontrolmessages.proto)
-
-Packets have the following structure :
+Packets have the following structure:
 
 ```
 +----------------+------------------------------------------------+
@@ -18,38 +22,46 @@ Packets have the following structure :
 +----------------+------------------------------------------------+
 ```
 
-Packet length is a 32 bits Big Endian Unsigned Integer that determines the payload size.
+The packet length is a 32-bit big-endian unsigned integer giving the payload's size in bytes. Clementine rejects lengths above 128 MiB.
 
-All send and received messages must contain the message "Message" with a messagetype, that is defined on the top of the file and the default protocol buffer file version. Most messages have a seperate type specific message inside "Message". When sending / receiving you have to fill / parse it.
+Every message sent and received is a `Message`, with a `type` from the `MsgType` enum at the top of the file, and the protocol version (see *Versions* below). Most types carry their own message inside `Message`, which you fill in when sending and read when receiving.
 
 ## Connect
 
-After the client connected to Clementine, it has to send a CONNECT message with the optional authentication code. If Clementine requires an auth code, Clementine will drop the client if any other messages are received with a DISCONNECT message which includes the reason.
+Once connected, the client sends a `CONNECT` message, with the authentication code if Clementine asks for one.
 
-Once the connect message was received, Clementine sends "first data" to the client. This contains the current track, all playlists, current volume, repeat and shuffe mode and, if in the connect message requested, all song metadata from all playlists.
+If Clementine requires an authentication code and the code is wrong, it replies with a `DISCONNECT` message whose reason is `Wrong_Auth_Code`, and closes the connection. Any other message before a correct `CONNECT` gets a `DISCONNECT` with the reason `Not_Authenticated`.
+
+After the `CONNECT` message, Clementine sends its version (`INFO`), then its "first data": the current track and its position, the volume, the open playlists, the shuffle and repeat modes and, unless the `CONNECT` message asks it not to (`send_playlist_songs`), the songs of the active playlist. A `FIRST_DATA_SENT_COMPLETE` message ends it.
+
+A connection that only downloads says so in its `CONNECT` message (`downloader`), and gets no first data. A `CONNECT` message with a `renderer` offers the client as a speaker that Clementine can stream music to, when Clementine allows playing on remote devices.
 
 ## Control Clementine
 
-You can control Clementine by sending "Message" with the control types like PLAY, PAUSE, STOP, LOVE, BAN, change track / playlist, etc. Clementine will execute the command immediatly.
+You control Clementine by sending messages with the control types: `PLAY`, `PAUSE`, `STOP`, `NEXT`, `PREVIOUS`, `SET_VOLUME`, `LOVE`, `CHANGE_SONG`, and so on. Clementine carries out the command straight away.
 
 ## Clementine responses
 
-Clementine will send the song metadata of the currenly played song after a track starts. If something changes, like volume, playlist songs, playlists, shuffle mode, repeat mode, it sends the change directly to the clients. You don't have to request a state, Clementine informs all clients directly.
+Clementine sends the current song's metadata when a track starts. When something changes (the volume, a playlist's songs, the playlists, the shuffle or repeat mode, and so on), it sends the change to every client. You don't have to ask for the state: Clementine tells all clients.
 
 ## Keep alive
 
-Clementine sends every 10 seconds a keep alive message. Use this to determine if the connection is lost.
+Clementine sends a `KEEP_ALIVE` message every 10 seconds while clients are connected. Use it to notice that the connection has been lost.
 
 ## Disconnect
 
-When Clementine closes, it sends a DISCONNECT message to all clients.
+When Clementine closes, it sends a `DISCONNECT` message to all clients.
 
-If the client want to disconnect, it should send a DISCONNECT message to the client, too.
+A client that wants to disconnect should send a `DISCONNECT` message to Clementine too.
 
 # Versions
 
-Each protocol buffer message must include a version number. It has a default tag and need to be filled from the default protocol buffer instance: 
+Each message must include the protocol version. The `version` field has a default value, which is the version of the `.proto` file you built with: fill it in from that default, for example in C++:
 
     msg->set_version(msg->default_instance().version());
 
-Protocol buffers are backwards compatible, but newer features might not work with an older protocol buffer file version. Those messages are normally ignored and should not cause misbehaviour in your client application.
+The file is proto2, which doesn't send a field that isn't set, even one with a default, so set it explicitly. Clementine Remote does it in Java like this:
+
+    builder.setVersion(builder.getDefaultInstanceForType().getVersion());
+
+Protocol buffers are backwards compatible, but newer features might not work with an older protocol version. Such messages are normally ignored, and shouldn't make a client misbehave.

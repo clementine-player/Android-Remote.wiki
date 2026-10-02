@@ -1,40 +1,35 @@
 ### 1. Prerequisites
-* Java JDK 1.7
+
+* JDK 17 or later (CI uses 21)
 * git
-* IntelliJ
-* Android SDK
+* The Android SDK, with the Android 17 (API 37) platform. The easiest way to get it is [Android Studio](https://developer.android.com/studio), which also installs a JDK.
 
-### 2. Android SDK
-You must have the latest [Android SDK](https://developer.android.com/sdk/index.html) installed.
-After the installation, run _tools/android_ and download the following items:
+Tell Gradle where the SDK is: set `ANDROID_HOME`, or put `sdk.dir=/path/to/sdk` in `local.properties` (Android Studio does this for you). Everything else, including the protocol buffer compiler, comes from Gradle.
 
-* build-tools 19.0.2
-* latest platform-tools
-* the latest Android SDK Platform (Android 4.4.2 API 19 at this moment)
-* Android Support Repository
-* Android Support Library
-* Google Play services
-* Google Play Billing Library
+### 2. Get the source
 
-Now set the ANDROID_HOME enviroment variable to the path where you extracted the Android SDK.
+    git clone https://github.com/clementine-player/Android-Remote.git
 
-### 3. Clone Android-Remote
-Get the latest source code with `git clone https://github.com/clementine-player/Android-Remote.git`
+### 3. Build
 
-### 4. Compile Android-Remote
-If you just want an apk, run the following command inside the Android-Remote directory to compile a debug apk:
+The app has two flavors, which differ only in their application ID: `fdroid` (`de.qspool.clementineremote`, for F-Droid and GitHub releases) and `play` (`org.clementine_player.remote`, for Google Play). For a debug APK:
 
-`./gradlew assembleDebug`
+    ./gradlew assembleFdroidDebug
 
-It should generate an apk file inside the _build/apk_ directory.
+It's written to `app/build/outputs/apk/fdroid/debug/ClementineRemote-fdroid-debug.apk`. Install it on a connected phone or emulator with `./gradlew installFdroidDebug`.
 
-To compile a signed apk, remove the comments inside **signingConfigs** in the _build.gradle_ file. Run the following command:
+To build a signed release APK, copy `app/key.properties.sample` to `app/key.properties`, fill in your keystore, and run `./gradlew assembleFdroidRelease`. (The project's own releases are built and signed by CI: see [RELEASING.md](https://github.com/clementine-player/Android-Remote/blob/master/RELEASING.md).)
 
-`./gradlew assembleRelease`
+### 4. Test
 
-Enter the keystore credentials when prompted.
+What CI runs on every pull request:
 
-### 5. IntelliJ
-Download the [latest IntelliJ version](http://www.jetbrains.com/idea/) and install/extract it.
+    ./gradlew lintFdroidDebug testFdroidDebugUnitTest assembleFdroidDebug
 
-Start IntelliJ and select **Import Project** from the menu. Select the _build.gradle_ file, after a short while the project should be loaded and you can start coding!
+- **Unit tests** (`app/src/test`) run on the JVM, with Robolectric for the screens.
+- **Device tests** (`app/src/androidTest`) need an emulator or phone: `./gradlew connectedFdroidDebugAndroidTest`. CI runs them on Android 16 and Android 17 emulators. The tests that need a Clementine skip themselves without one.
+- **Integration tests** drive the app's connection code against a real, headless Clementine in Docker. [clementine-it/README.md](https://github.com/clementine-player/Android-Remote/blob/master/clementine-it/README.md) explains how to run them.
+
+### 5. Android Studio
+
+Open the project directory (*File → Open*). Android Studio imports the Gradle build; pick the `fdroidDebug` build variant to run the app.
